@@ -45,6 +45,15 @@ class CustomRomTest {
         assertEquals(CustomRomRule.R_PORT, check("Galaxy S25 Ultra", "A515FXXU8HWI5", "SM-A515F", "90000")?.reason)
     }
 
+    @Test
+    fun note20UltraPortsPass() {
+        assertNull(check("SM-S947B", "N985FXXSIHYH3", "SM-N985F", "90000"))
+        assertNull(check("SM-S947B", "N986BXXSIHYH3", "SM-N986B", "90000"))
+        assertNull(check("SM-S926B", "N985FXXSIHYH3", "SM-N985F", "90000"))
+        assertNull(check("SM-S926B", "N986BXXSIHYH3", "SM-N986B", "90000"))
+        assertEquals(CustomRomRule.R_PORT, check("SM-S947B", "N986BXXSIHYH3", "SM-A217F", "90000")?.reason)
+    }
+
     /** 0.4.84: a US phone on the other US firmware (carrier U, unlocked U1) is stock, not a port. */
     @Test
     fun canadianModelIsTheUsPhone() {

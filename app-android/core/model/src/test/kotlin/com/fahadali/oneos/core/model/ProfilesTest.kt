@@ -312,9 +312,9 @@ class ProfilesTest {
                 Profiles.FOLD8, Profiles.S_8850, Profiles.S_8850_JP, Profiles.S_ULTRA_8650, Profiles.S_8650, Profiles.S_8550, Profiles.S_PLUS_8550,
                 Profiles.S_PLUS_8850, Profiles.S_PLUS_9965, Profiles.FLIP5, Profiles.FOLD6, Profiles.FLIP8, Profiles.FOLD5, Profiles.S_ULTRA_8550, Profiles.S_9945, Profiles.S_EDGE_8750,
                 Profiles.S_9965, Profiles.S_PLUS_9945, Profiles.S_ULTRA_8550_JP, Profiles.S_8550_JP, Profiles.S_PLUS_8650,
-                Profiles.S_8750_JP, Profiles.S_8550_DCM), // 0.5.51: the au S25; 0.5.54: the Z Flip5 and Z Fold5 (owner); 0.5.77: the docomo S23
+                Profiles.S_8750_JP, Profiles.S_8550_DCM, Profiles.NOTE20_ULTRA_9830), // 0.5.51: the au S25; 0.5.54: the Z Flip5 and Z Fold5 (owner); 0.5.77: the docomo S23; + the Exynos Note20 Ultra
             Profiles.BUILT_IN.filter { it.choice(Images.ID_NOTHING_METROID) != null },
-        )
+      )
         // Galaxy S23 and S23+ (0.4.11): the X9U image, untested, with the will-most-likely-not-start note.
         val s23 = Profiles.S_8550
         val s23Plus = Profiles.S_PLUS_8550
@@ -401,11 +401,13 @@ class ProfilesTest {
                 Profiles.S_8750_JP,
                 // 0.5.57: the au S22 (SCG13), the docomo S22 (SC-51C) and S22 Ultra (SC-52C).
                 Profiles.S_8450_JP, Profiles.S_8450_DCM, Profiles.S_ULTRA_8450_DCM,
-                // 0.5.77: the docomo Galaxy S23 (SC-51D).
-                Profiles.S_8550_DCM,
-            ),
-            Profiles.BUILT_IN,
-        )
+              // 0.5.77: the docomo Galaxy S23 (SC-51D).
+              Profiles.S_8550_DCM,
+              // Galaxy Note20 Ultra Exynos (SM-N985F / SM-N986B, c2s, s5e9830).
+              Profiles.NOTE20_ULTRA_9830,
+          ),
+          Profiles.BUILT_IN,
+      )
         assertEquals(
             listOf("s26-fe", "SM-S741", "r14s", "s5e9955", FormFactor.BAR),
             listOf(Profiles.S26_FE.id, Profiles.S26_FE.modelPrefix, Profiles.S26_FE.codename, Profiles.S26_FE.socModel, Profiles.S26_FE.form),
@@ -686,6 +688,7 @@ class ProfilesTest {
                 Profiles.S26_FE, // 0.5.28: the Z Flip7's systems
                 Profiles.S_8750_JP, // 0.5.51: the au S25
                 Profiles.S_8550_DCM, // 0.5.77: the docomo S23
+                Profiles.NOTE20_ULTRA_9830, // the Exynos Note20 Ultra
             ),
             Profiles.BUILT_IN.filter { it.choice(Images.ID_PIXEL_KOMODO) != null },
         )
@@ -891,7 +894,7 @@ class ProfilesTest {
                 assertNull(p.id, p.choice(Images.ID_ONEUI95))
             }
         }
-        assertEquals(73, Profiles.BUILT_IN.count { it.choice(Images.ID_ONEUI95) != null }) // 0.5.77: + the Tab A11, + the docomo S23, + the M47 5G; 0.5.71: + the M17 5G; 0.5.70: + the Tab S10 Lite and Lite 5G; 0.5.51: + the au S25; + the Tab S10 FE+; + the Tab S11 Ultra 5G; pull request #482: + the Tab A9 and Tab A9 Wi-Fi; 0.5.68: + the A37
+        assertEquals(74, Profiles.BUILT_IN.count { it.choice(Images.ID_ONEUI95) != null }) // 0.5.77: + the Tab A11, + the docomo S23, + the M47 5G; 0.5.71: + the M17 5G; 0.5.70: + the Tab S10 Lite and Lite 5G; 0.5.51: + the au S25; + the Tab S10 FE+; + the Tab S11 Ultra 5G; pull request #482: + the Tab A9 and Tab A9 Wi-Fi; 0.5.68: + the A37
         assertEquals(listOf(Images.ID_OXYGEN16), Profiles.A06.choices.map { it.imageId })
     }
 }

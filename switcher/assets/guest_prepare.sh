@@ -5680,6 +5680,9 @@ PANO
     <processor model_name="s5e8835" name_cn="三星 Exynos 1380 八核" name_en="Samsung Exynos 1380 Octa-core"/>
     <processor model_name="s5e8825" name_cn="三星 Exynos 1280 八核" name_en="Samsung Exynos 1280 Octa-core"/>
     <processor model_name="s5e9925" name_cn="三星 Exynos 2200 八核" name_en="Samsung Exynos 2200 Octa-core"/>
+    <processor model_name="s5e9830" name_cn="三星 Exynos 990 八核" name_en="Samsung Exynos 990 Octa-core"/>
+    <processor model_name="Exynos 990" name_cn="三星 Exynos 990 八核" name_en="Samsung Exynos 990 Octa-core"/>
+
 EXCPU
                 grep -q 'model_name="SM8450"' "$PCFG" || echo '    <processor model_name="SM8450" name_cn="骁龙 8 Gen 1 移动平台" name_en="Qualcomm Snapdragon 8 Gen 1"/>'
                 grep -q 'model_name="SM8475"' "$PCFG" || echo '    <processor model_name="SM8475" name_cn="骁龙 8+ Gen 1 移动平台" name_en="Qualcomm Snapdragon 8+ Gen 1"/>'
@@ -6844,6 +6847,31 @@ if [ "$ONEUI95_IMAGE" != 1 ] && grep -q '^N: Name="sec_e-pen"$' /proc/bus/input/
         chown 1000:1000 "$PIDC" && chmod 644 "$PIDC" &&
         $BB chcon -R u:object_r:system_data_file:s0 "$STAGE/data/system/devices" 2>/dev/null
     [ -f "$PIDC" ] && echo "S Pen: sec_e-pen.idc in the guest's /data/system/devices/idc (a direct pen, not a mouse pointer)"
+fi
+# Galaxy Note20 Ultra (c2s / s5e9830): bridge NFC and NXP SR100T UWB feature XMLs and /efs/uwb calibration
+if [ "${ONEOS_PROFILE:-}" = "note20-ultra-9830" ] || [ "$(getprop ro.product.vendor.device)" = "c2s" ]; then
+    for feat in android.hardware.nfc android.hardware.nfc.hce android.hardware.uwb; do
+        fsrc=""
+        for pdir in /system/etc/permissions /vendor/etc/permissions; do
+            [ -f "$pdir/$feat.xml" ] && { fsrc="$pdir/$feat.xml"; break; }
+        done
+        [ -n "$fsrc" ] || continue
+        grep -l -s -F "\"$feat\"" "$ROOTFS"/system/etc/permissions/*.xml "$ROOTFS"/system/system_ext/etc/permissions/*.xml \
+            "$ROOTFS"/system/product/etc/permissions/*.xml "$ROOTFS"/system_ext/etc/permissions/*.xml \
+            "$ROOTFS"/product/etc/permissions/*.xml >/dev/null 2>&1 && continue
+        mkdir -p "$STAGE/oem/etc/permissions" && cp "$fsrc" "$STAGE/oem/etc/permissions/$feat.xml" &&
+            chmod 755 "$STAGE/oem" "$STAGE/oem/etc" "$STAGE/oem/etc/permissions" &&
+            chmod 644 "$STAGE/oem/etc/permissions/$feat.xml" && OEM_FILES="$OEM_FILES etc/permissions/$feat.xml"
+    done
+    if [ -d /efs/uwb ] && [ ! -L /efs/uwb ] && [ -d "$ROOTFS/efs" ] && [ ! -L "$ROOTFS/efs" ]; then
+        mkdir -p "$STAGE/data/oneos_efs/uwb" && cp -a /efs/uwb/. "$STAGE/data/oneos_efs/uwb/" 2>/dev/null
+        chown -R 1000:1000 "$STAGE/data/oneos_efs/uwb" 2>/dev/null || true
+        chmod -R u+rwX,go+rX,go-w "$STAGE/data/oneos_efs/uwb" 2>/dev/null || true
+        mkdir -p "$ROOTFS/efs/uwb" 2>/dev/null || true
+        $BB mount --bind "$STAGE/data/oneos_efs/uwb" "$ROOTFS/efs/uwb" 2>/dev/null &&
+            $BB mount -o remount,bind,ro "$STAGE/data/oneos_efs/uwb" "$ROOTFS/efs/uwb" 2>/dev/null &&
+            echo "UWB: bound /efs/uwb calibration into guest"
+    fi
 fi
 # Fingerprint and face unlock from One UI's own enrolments (0.5.18, owner: "if we cant give alternate fix for
 # fp/face we have to take from OneUI"; from vdcoolok's pull request #152 branch). Only the lists (names and ids)

@@ -317,6 +317,7 @@ profile_info() {
         m36) echo "SM-M366 m36x s5e8835 bar" ;;
         m47) echo "SM-M476 m47xq SM6475 bar" ;;
         a15-5g) echo "SM-A156 a15x MT6835 bar" ;;
+        note20-ultra-9830) echo "SM-N98 c2s s5e9830 bar" ;;
         *) return 1 ;;
     esac
 }
@@ -1072,6 +1073,18 @@ profile_set() {
         "m47 hyperos-hongkong") echo hyper-hk ;;
         "m47 nothingos5-asteroids") echo nothing-a ;;
         "a15-5g oxygenos16-cph2745") echo oxygen16 ;;
+        "note20-ultra-9830 coloros17-findx9u-in-1105") echo x9u-in-1105-sultra ;;
+        "note20-ultra-9830 pixel9proxl-komodo") echo pixel9-sultra ;;
+        "note20-ultra-9830 infinityx41-findx9u") echo infinityx ;;
+        "note20-ultra-9830 lineage24-infiniti") echo lineage ;;
+        "note20-ultra-9830 pixelos17-onyx") echo pixelos ;;
+        "note20-ultra-9830 evox17-garnet") echo evox ;;
+        "note20-ultra-9830 pixel18-panther") echo pixel18 ;;
+        "note20-ultra-9830 helloui17-wukong") echo helloui17 ;;
+        "note20-ultra-9830 hyperos-lhasa") echo hyper-f8u ;;
+        "note20-ultra-9830 hyperos-hongkong") echo hyper-hk ;;
+        "note20-ultra-9830 nothingos5-metroid") echo nothing-f8u ;;
+        "note20-ultra-9830 oneui95-s948b") echo oneui95 ;;
         *) a17_on_a16_set "$1" "$2" ;;
     esac
 }
@@ -1081,7 +1094,7 @@ profile_set() {
 # (oneui8test5: the A35 34c9856c on One UI 8 got the plain set; profile_set asks this list first), as
 # Profiles.withOneUi95OnA16 offers it. A list, not rows of the table, so the table stays exactly what a normal build's
 # app offers (StageAuditTest checks both).
-A17_ON_A16_PROFILES="gta9 gta9wifi a06 a07-5g a24 a25 a33 m33-5g a53 e55 s-fe-9925 s-fe-8450 s-plus-9925 s-ultra-9925 s-ultra-8450 s-ultra-8450-jp s-8450 m55s s-9925 a16-mtk a15-5g flip8 a36 a27 s-8650 s-plus-8650 f7 s-ultra-8850 s-plus-8850 s-8850 s-8850-jp s-plus-9965 s-9965 s-ultra-8750 s-plus-8750 s-8750 s-8750-jp s-ultra-8650 s-8550 s-plus-8550 flip7 a56 a57 s-ultra-8550 flip6 s-9945 flip5 f6 f5 f4 a07 s-edge-8750 s-fe-9945 a26 a35 a54 a16-4g a16-s166 a17 a16 a17-5g m17-5g a34 a15 flip7-fe a55 a37 s25-fe s26-fe s-plus-9945 s-ultra-8550-jp s-8550-jp s-8550-dcm m35 m36 m47 s-plus-8450 tab-s9-fe tab-s9-fe-5g tab-s9 tab-s9-ultra tab-s9-fe-plus tab-s10-fe tab-s10-fe-wifi tab-s10-fe-plus-wifi tab-s11 tab-s11-ultra tab-s11-ultra-5g tab-s12-ultra s-8450-jp s-8450-dcm s-ultra-8450-dcm tab-s10-lite tab-s10-lite-5g gta11wifi"
+A17_ON_A16_PROFILES="gta9 gta9wifi a06 a07-5g a24 a25 a33 m33-5g a53 e55 s-fe-9925 s-fe-8450 s-plus-9925 s-ultra-9925 s-ultra-8450 s-ultra-8450-jp s-8450 m55s s-9925 a16-mtk a15-5g flip8 a36 a27 s-8650 s-plus-8650 f7 s-ultra-8850 s-plus-8850 s-8850 s-8850-jp s-plus-9965 s-9965 s-ultra-8750 s-plus-8750 s-8750 s-8750-jp s-ultra-8650 s-8550 s-plus-8550 flip7 a56 a57 s-ultra-8550 flip6 s-9945 flip5 f6 f5 f4 a07 s-edge-8750 s-fe-9945 a26 a35 a54 a16-4g a16-s166 a17 a16 a17-5g m17-5g a34 a15 flip7-fe a55 a37 s25-fe s26-fe s-plus-9945 s-ultra-8550-jp s-8550-jp s-8550-dcm m35 m36 m47 s-plus-8450 tab-s9-fe tab-s9-fe-5g tab-s9 tab-s9-ultra tab-s9-fe-plus tab-s10-fe tab-s10-fe-wifi tab-s10-fe-plus-wifi tab-s11 tab-s11-ultra tab-s11-ultra-5g tab-s12-ultra s-8450-jp s-8450-dcm s-ultra-8450-dcm tab-s10-lite tab-s10-lite-5g gta11wifi note20-ultra-9830"
 # The S22s held on One UI 8 and the A24: Nothing OS 5 and the Evolution X testing APK (Profiles.S22_A16_PROFILES).
 S22_A16_PROFILES="s-9925 s-8450 s-plus-9925 s-plus-8450 s-ultra-9925 s-ultra-8450 s-ultra-8450-jp s-8450-jp s-8450-dcm s-ultra-8450-dcm a24"
 # ColorOS 17 (Find X9 Ultra IN) and Pixel 18 with their One UI 8 sets on the phones held on One UI 8.0/8.5 (0.5.51 the S22s,
@@ -2025,9 +2038,19 @@ do_launch() {
     set -- $pinfo
     form=$4
     model=$(getprop ro.product.model)
-    case "$model" in "$1"*) ;; *) refuse "this phone ($model) is not a $1" ;; esac
-    [ "$(getprop ro.product.device)" = "$2" ] || refuse "codename $(getprop ro.product.device), profile $M_PROFILE is $2"
-    [ "$(getprop ro.soc.model)" = "$3" ] || refuse "chip $(getprop ro.soc.model), profile $M_PROFILE is $3"
+    if [ "$M_PROFILE" = "note20-ultra-9830" ]; then
+        case "$model" in SM-N985*|SM-N986*|SM-S947B) ;; *) refuse "this phone ($model) is not a Note20 Ultra" ;; esac
+        dev=$(getprop ro.product.device)
+        [ "$dev" = "c2s" ] || [ "$dev" = "m2s" ] || refuse "codename $dev, profile $M_PROFILE is c2s"
+        plat=$(getprop ro.board.platform)
+        soc=$(getprop ro.soc.model)
+        [ "$soc" = "$3" ] || [ "$soc" = "Exynos 990" ] || [ "$plat" = "universal990" ] || [ "$plat" = "exynos990" ] ||
+            refuse "chip $soc ($plat), profile $M_PROFILE is $3"
+    else
+        case "$model" in "$1"*) ;; *) refuse "this phone ($model) is not a $1" ;; esac
+        [ "$(getprop ro.product.device)" = "$2" ] || refuse "codename $(getprop ro.product.device), profile $M_PROFILE is $2"
+        [ "$(getprop ro.soc.model)" = "$3" ] || refuse "chip $(getprop ro.soc.model), profile $M_PROFILE is $3"
+    fi
     isdk=$(image_sdk "$M_IMAGE")
     # The tester build's One UI 9.5 on One UI 8 is the only other Android version that starts (a17_on_a16).
     [ "$(getprop ro.build.version.sdk)" = "$isdk" ] || a17_on_a16 "$M_IMAGE" ||

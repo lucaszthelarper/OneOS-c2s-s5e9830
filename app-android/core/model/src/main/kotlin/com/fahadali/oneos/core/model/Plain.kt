@@ -92,7 +92,7 @@ object Plain {
             else -> "the Galaxy " + names.dropLast(1).joinToString(", ") + " and " + names.last()
         }
         if ("OneOS works on $list.".length <= PlainMessage.MAX_LINE) return list
-        val families = names.map { n -> listOf("Z Fold", "Z Flip", "Tab").firstOrNull { n.startsWith(it) } ?: n.take(1) }.distinct()
+        val families = names.map { n -> listOf("Z Fold", "Z Flip", "Tab", "Note").firstOrNull { n.startsWith(it) } ?: n.take(1) }.distinct()
         val kind = if ("Tab" in families) "phones and tablets" else "phones"
         return "${names.size} Galaxy $kind so far: ${families.dropLast(1).joinToString(", ")} and ${families.last()} models; the README lists them"
     }

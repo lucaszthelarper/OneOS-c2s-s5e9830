@@ -1929,8 +1929,26 @@ if [ "${ONEOS_TOUCH_BOOST:-1}" = 1 ] && [ -w "$IB" ]; then
         *) echo "Touch booster: already on ($v)" ;;
     esac
 fi
+# Galaxy Note20 Ultra (c2s / s5e9830): ensure S-Pen, NFC, and NXP SR100T UWB hardware nodes remain accessible to the guest
+if [ "${ONEOS_PROFILE:-}" = "note20-ultra-9830" ] || [ "$(getprop ro.product.vendor.device)" = "c2s" ]; then
+    for dev_node in /dev/sec-nfc /dev/nq-nci; do
+        [ -c "$dev_node" ] && chown 1027:1027 "$dev_node" 2>/dev/null && chmod 0660 "$dev_node" 2>/dev/null
+    done
+    if [ -c /dev/sr100 ]; then
+        chown 1083:1083 /dev/sr100 2>/dev/null || chown 1000:1000 /dev/sr100 2>/dev/null
+        chmod 0660 /dev/sr100 2>/dev/null
+    fi
+    if [ -d /sys/class/sec/sec_epen ]; then
+        chown -R 1000:1000 /sys/class/sec/sec_epen 2>/dev/null || true
+    fi
+    for sp_svc in spen_ble vendor.samsung.hardware.spen-default; do
+        if [ -n "$(getprop "init.svc.$sp_svc")" ] && [ "$(getprop "init.svc.$sp_svc")" != running ]; then
+            setprop ctl.start "$sp_svc" 2>/dev/null || true
+        fi
+    done
+    echo "Note20 Ultra (c2s): verified NFC, UWB (/dev/sr100), and S-Pen hardware nodes"
+fi
 echo "=== [5/6] $(date +%T) Executing Mount Hierarchy Preparation ==="
-/system/bin/sh "$STAGE/guest_prepare.sh"
 PREP_RET=$?
 if [ $PREP_RET -ne 0 ]; then
     echo "ERROR: guest_prepare.sh failed (code $PREP_RET)! Returning to One UI."

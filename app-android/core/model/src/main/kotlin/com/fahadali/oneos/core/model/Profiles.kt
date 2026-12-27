@@ -44,10 +44,24 @@ data class PhoneProfile(
     /** Extra switch-time warnings for this phone (no tick needed). */
     val notes: List<Finding> = emptyList(),
 ) {
-    fun matches(model: String, device: String, soc: String): Boolean =
-        model.trim().uppercase(Locale.ROOT).startsWith(modelPrefix) &&
-            device.trim().equals(codename, ignoreCase = true) &&
-            soc.trim().equals(socModel, ignoreCase = true)
+    fun matches(model: String, device: String, soc: String): Boolean {
+        val m = model.trim().uppercase(Locale.ROOT)
+        val d = device.trim()
+        val s = soc.trim()
+        if (id == Profiles.ID_NOTE20_ULTRA_9830) {
+            val isExynos990 = s.equals("s5e9830", ignoreCase = true) ||
+                s.equals("exynos990", ignoreCase = true) ||
+                s.equals("Exynos 990", ignoreCase = true) ||
+                s.equals("universal990", ignoreCase = true)
+            val isC2sModel = m.startsWith("SM-N985") || m.startsWith("SM-N986") ||
+                (m == "SM-S947B" && d.equals("m2s", ignoreCase = true))
+            val isC2sDevice = d.equals("c2s", ignoreCase = true) || d.equals("e2s", ignoreCase = true) || d.equals("m2s", ignoreCase = true)
+            return isExynos990 && isC2sModel && isC2sDevice
+        }
+        return m.startsWith(modelPrefix) &&
+            d.equals(codename, ignoreCase = true) &&
+            s.equals(socModel, ignoreCase = true)
+    }
 
     fun matches(f: DeviceFacts): Boolean = matches(f.model, f.device, f.soc.model)
 
@@ -176,6 +190,7 @@ object Profiles {
     const val ID_M47 = "m47"
     const val ID_A15_5G = "a15-5g"
     const val ID_S26_FE = "s26-fe"
+    const val ID_NOTE20_ULTRA_9830 = "note20-ultra-9830"
 
     /** The SM8750 and SM8650 phones' note ([PhoneProfile.notes]) and its [Finding.reason]. */
     const val ID_NOTE_OLDER_VENDOR = "profile-vendor-older"
@@ -1482,6 +1497,30 @@ object Profiles {
         notes = listOf(EXYNOS, olderVendor("202404 (Android 15)", "6.6")),
     ))
 
+    /**
+     * Galaxy Note20 Ultra (Exynos 990, SM-N985F / SM-N986B, c2s, s5e9830, vendor API 29, kernel 4.19).
+     * Runs on UN1CA One UI 9 (Android 17, m2s/SM-S947B system base). Takes the ARMv8-compatible
+     * Android 17 systems (excluding SVE-dependent Pixel 11 and OriginOS 7).
+     */
+    val NOTE20_ULTRA_9830 = withPixelOs(PhoneProfile(
+        id = ID_NOTE20_ULTRA_9830,
+        label = "Galaxy Note20 Ultra (Exynos)",
+        modelPrefix = "SM-N98",
+        codename = "c2s",
+        socModel = "s5e9830",
+        form = FormFactor.BAR,
+        choices = listOf(
+            X9U_IN_1105_CHOICE,
+            PIXEL9_CHOICE,
+            INFINITYX_CHOICE,
+            LINEAGE_CHOICE,
+            HYPEROS_CHOICE,
+            HYPEROS_HK_CHOICE,
+            NOTHING_CHOICE,
+        ) + ONEUI95_CHOICE,
+        notes = listOf(EXYNOS, olderVendor("29 (Android 10/13)", "4.19")),
+    ))
+
     /** The tablets' note (0.5.41): the first tablet sessions, on a tablet system. */
     const val ID_NOTE_TABLET = "profile-tablet"
     const val R_TABLET = "tablet"
@@ -1633,7 +1672,7 @@ object Profiles {
         A55, A37, S25_FE, S_8450, M55S, S_ULTRA_8450_JP, S_PLUS_9945, S_ULTRA_8550_JP, S_9925, A16_MTK, S_8550_JP, M35, M36, M47, A15_5G, S_PLUS_8650,
         S26_FE, S_PLUS_8450, TAB_S9, GTA9, GTA9_WIFI, GTA11_WIFI, TAB_S10_FE, TAB_S10_FE_WIFI, TAB_S10_FE_PLUS_WIFI, TAB_S12_ULTRA, TAB_S9_FE_PLUS, TAB_S9_FE, TAB_S9_FE_5G, TAB_S9_ULTRA, TAB_S11, TAB_S11_ULTRA, TAB_S11_ULTRA_5G, TAB_S10_LITE, TAB_S10_LITE_5G,
         S_8750_JP, S_8450_JP, S_8450_DCM, S_ULTRA_8450_DCM,
-        S_8550_DCM,
+        S_8550_DCM, NOTE20_ULTRA_9830,
     )
 
     /**

@@ -105,7 +105,24 @@ object CustomRomRule {
         // The phone itself, as far as the bootloader and the vendor partition tell.
         val real = vendorCode.ifEmpty { if (blSamsung) bl.take(modelCode.length.coerceAtLeast(5)) else "" }
 
+        // Galaxy Note20 Ultra Exynos (c2s: SM-N985F / SM-N986B) running UN1CA / ArtisanROM One UI 9 port.
+        val validC2sVendor = s.vendorModel.isBlank() ||
+            s.vendorModel.startsWith("SM-N985", ignoreCase = true) ||
+            s.vendorModel.startsWith("SM-N986", ignoreCase = true)
+        val c2s = validC2sVendor && (
+            s.vendorModel.startsWith("SM-N985", ignoreCase = true) ||
+                s.vendorModel.startsWith("SM-N986", ignoreCase = true) ||
+                bl.startsWith("N985", ignoreCase = true) ||
+                bl.startsWith("N986", ignoreCase = true)
+            )
+        val m2sPort = s.model.equals("SM-S947B", ignoreCase = true) ||
+            s.model.equals("SM-S926B", ignoreCase = true) ||
+            s.model.startsWith("SM-N985", ignoreCase = true) ||
+            s.model.startsWith("SM-N986", ignoreCase = true)
+        if (oneUi && c2s && m2sPort) return null
+
         val port = oneUi && samsungHardware && (
+
             modelCode.isEmpty() ||
                 (blSamsung && !bootloaderOf(bl, modelFamily)) ||
                 (vendorCode.isNotEmpty() && vendorFamily != modelFamily)

@@ -86,7 +86,7 @@ class FactProbe(
             kernel = System.getProperty("os.version").orEmpty(),
             cpu = cpu(),
             bootloader = Build.BOOTLOADER.orEmpty().takeIf { it.isNotEmpty() && it != Build.UNKNOWN } ?: props.get("ro.bootloader"),
-            vendorModel = props.get("ro.product.vendor.model"),
+            vendorModel = props.first("ro.product.vendor.model", "ro.product.odm.model", "ro.boot.product.model"),
         )
     }
 
