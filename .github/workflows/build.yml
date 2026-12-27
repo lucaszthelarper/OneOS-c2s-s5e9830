@@ -67,8 +67,8 @@ jobs:
           mkdir -p dist
           FULL_APK=$(ls app-android/app/build/outputs/apk/full/debug/*.apk | head -n 1)
           PROBE_APK=$(ls app-android/app/build/outputs/apk/probe/debug/*.apk | head -n 1)
-          cp "$FULL_APK" "dist/OneOS-A12S-full-debug.apk"
-          cp "$PROBE_APK" "dist/OneOS-A12S-probe-debug.apk"
+          cp "$FULL_APK" "dist/OneOS-c2s-full-debug.apk"
+          cp "$PROBE_APK" "dist/OneOS-c2s-probe-debug.apk"
           cp switcher/assets/guest_manager.apk "dist/guest_manager.apk"
 
       - name: Upload Debug APKs
